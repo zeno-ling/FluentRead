@@ -957,11 +957,12 @@ watch(() => presentation.value.toolsDisplay, () => {
 <style scoped>
 .fr-floating-ball {
   --fr-surface: #ffffff;
-  --fr-border: rgba(23, 32, 51, 0.14);
-  --fr-ink: #172033;
-  --fr-accent: #d4235a;
-  --fr-active: #fff0f5;
-  --fr-shadow: 0 2px 8px rgba(17, 24, 39, 0.1);
+  --fr-glass: rgba(255, 255, 255, 0.82);
+  --fr-border: rgba(0, 0, 0, 0.10);
+  --fr-ink: #1d1d1f;
+  --fr-accent: #0071e3;
+  --fr-active: #eaf4ff;
+  --fr-shadow: 0 4px 16px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.06);
   --fr-face-inset: 0px;
   color: var(--fr-ink);
   position: fixed;
@@ -970,30 +971,32 @@ watch(() => presentation.value.toolsDisplay, () => {
   left: 0;
   width: var(--fr-ball-size);
   height: var(--fr-ball-size);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
   user-select: none;
   pointer-events: none;
   transform: translate3d(var(--fr-drag-x, var(--fr-ball-x)), var(--fr-drag-y, var(--fr-ball-y)), 0);
-  transition: transform 180ms cubic-bezier(.22, 1, .36, 1);
+  transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .fr-floating-ball[data-theme="dark"] {
-  --fr-surface: #171b24;
-  --fr-border: rgba(240, 243, 248, 0.14);
-  --fr-ink: #f0f3f8;
-  --fr-accent: #ff7fa3;
-  --fr-active: rgba(239, 71, 118, 0.18);
-  --fr-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
+  --fr-surface: #1c1c1e;
+  --fr-glass: rgba(28, 28, 30, 0.84);
+  --fr-border: rgba(255, 255, 255, 0.14);
+  --fr-ink: #f5f5f7;
+  --fr-accent: #0a84ff;
+  --fr-active: rgba(10, 132, 255, 0.20);
+  --fr-shadow: 0 6px 20px rgba(0, 0, 0, 0.44), 0 1px 3px rgba(0, 0, 0, 0.30);
 }
 
 @media (prefers-color-scheme: dark) {
   .fr-floating-ball:not([data-theme="light"]) {
-    --fr-surface: #171b24;
-    --fr-border: rgba(240, 243, 248, 0.14);
-    --fr-ink: #f0f3f8;
-    --fr-accent: #ff7fa3;
-    --fr-active: rgba(239, 71, 118, 0.18);
-    --fr-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
+    --fr-surface: #1c1c1e;
+    --fr-glass: rgba(28, 28, 30, 0.84);
+    --fr-border: rgba(255, 255, 255, 0.14);
+    --fr-ink: #f5f5f7;
+    --fr-accent: #0a84ff;
+    --fr-active: rgba(10, 132, 255, 0.20);
+    --fr-shadow: 0 6px 20px rgba(0, 0, 0, 0.44), 0 1px 3px rgba(0, 0, 0, 0.30);
   }
 }
 
@@ -1024,7 +1027,9 @@ watch(() => presentation.value.toolsDisplay, () => {
 
 .fr-floating-ball .floating-ball-hide-panel {
   box-sizing: border-box;
-  background-color: var(--fr-surface);
+  background-color: var(--fr-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
   box-shadow: inset 0 0 0 1px var(--fr-border), var(--fr-shadow);
 }
 
@@ -1032,11 +1037,11 @@ watch(() => presentation.value.toolsDisplay, () => {
   position: absolute;
   width: var(--fr-ball-size);
   height: var(--fr-ball-size);
-  border-radius: 11px;
+  border-radius: 14px;
   isolation: isolate;
   opacity: var(--fr-ball-collapsed-opacity);
   pointer-events: auto;
-  transition: opacity 140ms ease;
+  transition: opacity 160ms cubic-bezier(0.32, 0.72, 0, 1), transform 160ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .floating-ball-main {
@@ -1055,12 +1060,14 @@ watch(() => presentation.value.toolsDisplay, () => {
   position: absolute;
   z-index: -1;
   inset: var(--fr-face-inset);
-  border-radius: 11px;
-  background: var(--fr-surface);
+  border-radius: 14px;
+  background: var(--fr-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
   box-shadow: inset 0 0 0 1px var(--fr-border), var(--fr-shadow);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 140ms ease;
+  transition: opacity 160ms cubic-bezier(0.32, 0.72, 0, 1), background-color 160ms cubic-bezier(0.32, 0.72, 0, 1), transform 160ms cubic-bezier(0.32, 0.72, 0, 1);
   content: '';
 }
 
@@ -1106,7 +1113,7 @@ watch(() => presentation.value.toolsDisplay, () => {
 
 .fr-floating-ball.is-tucked:not(.floating-ball-expanded) .floating-ball-manga::before {
   inset: 4px;
-  border-radius: 6px;
+  border-radius: 10px;
 }
 
 .floating-ball-manga.has-counter svg {
@@ -1180,7 +1187,7 @@ watch(() => presentation.value.toolsDisplay, () => {
   isolation: isolate;
   width: var(--fr-tool-size);
   height: var(--fr-tool-size);
-  border-radius: 10px;
+  border-radius: 14px;
 }
 
 .floating-ball-tool:disabled {
@@ -1238,7 +1245,7 @@ watch(() => presentation.value.toolsDisplay, () => {
   height: 12px;
   padding: 0 3px;
   box-sizing: border-box;
-  border-radius: 999px;
+  border-radius: 9999px;
   font-size: 8px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -1316,7 +1323,7 @@ watch(() => presentation.value.toolsDisplay, () => {
   gap: 2px;
   padding: 4px;
   border: 1px solid var(--fr-border);
-  border-radius: 12px;
+  border-radius: 18px;
   overflow: auto;
   overscroll-behavior: contain;
   pointer-events: auto;
@@ -1326,7 +1333,7 @@ watch(() => presentation.value.toolsDisplay, () => {
   display: block;
   min-height: 32px;
   padding: 5px 8px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 13px;
   line-height: 1.4;
   text-align: start;

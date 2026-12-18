@@ -180,7 +180,7 @@
   display: flex; align-items: center; justify-content: flex-start; gap: 8px;
   padding: var(--fr-settings-row-padding-block, 14px) var(--fr-card-padding-inline, 20px) !important;
   border: 0 !important; border-radius: 0 !important;
-  color: var(--ink); font-size: 13px; font-weight: 550; cursor: pointer;
+  color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer;
 }
 .settings-inline-disclosure > summary small { margin-left: auto; color: var(--muted); font-size: 12px; font-weight: 450; }
 .settings-inline-disclosure[open] > summary { margin-bottom: 0 !important; border-bottom: 1px solid var(--line) !important; }
@@ -189,15 +189,15 @@
 .video-local-group { border: 0 !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
 
 .select-divider {
-  background: #f2f6fc;
-  color: #409eff;
+  background: var(--fr-color-brand-soft);
+  color: var(--fr-color-brand-strong);
   font-size: 12px;
   padding: 4px 12px;
   cursor: default;
   font-weight: 500;
   letter-spacing: 1px;
   text-transform: uppercase;
-  border-bottom: 1px solid #e4e7ed;
+  border-bottom: 1px solid var(--fr-color-line);
   margin: 4px 0;
   pointer-events: none;
   opacity: 0.9;

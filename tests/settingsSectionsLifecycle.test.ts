@@ -1164,7 +1164,7 @@ describe('设置主表单服务目录与模型事件提交',()=>{
     it('移除弹窗的回车确认仅在容器聚焦时触发，并忽略连发和输入法回车', async () => {
         const f = await serviceEditorFixture({service: 'google'});
         f.patch.mockClear();
-        await f.catalog('toggle-availability', 'deepinfra', false);
+        await f.catalog('toggle-availability', 'microsoft', false);
         const dialog = f.availabilityDialog()!;
         const cancel = dialog.querySelector('[data-service-availability-cancel]')!;
         const pressEnter = (target: Element, modifiers: Partial<KeyboardEvent> = {}) => {
@@ -1181,7 +1181,7 @@ describe('设置主表单服务目录与模型事件提交',()=>{
         expect(pressEnter(dialog)).toBe(true);
         await settle();
         expect(f.availabilityDialog()).toBeNull();
-        expect(f.state.config.disabledTranslationServices).toContain('deepinfra');
+        expect(f.state.config.disabledTranslationServices).toContain('microsoft');
         expect(f.state.config.service).toBe('google');
         expect(f.patch).toHaveBeenCalledOnce();
     });

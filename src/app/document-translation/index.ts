@@ -16,7 +16,7 @@ export {materialCapture, materialGet, materialGeneration, MATERIAL_RESUME_PARAME
 export {Config} from '@/src/core/config/model';
 export {TranslationRequestError, serializeTranslationError} from '@/src/services/translation/errors';
 export {getMissingCredentialMessage} from '@/src/core/config/validation';
-export {filterEnabledTranslationServices, isTranslationServiceDisabled} from '@/src/core/config/serviceAvailability';
+export {filterEnabledTranslationServices, filterFreeTranslationServiceOptions, isTranslationServiceDisabled} from '@/src/core/config/serviceAvailability';
 export {
     getMultilingualTargetLanguageLabel,
     options,

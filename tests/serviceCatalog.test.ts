@@ -10,7 +10,7 @@ import {
 } from '@/src/ui/view-model/serviceCatalog'
 import { customModelString, defaultModels, models, options as catalogOptions, services, servicesType } from '@/src/core/config/catalog'
 import { Config, normalizeConfig } from '@/src/core/config/model'
-import {filterEnabledTranslationServices, isTranslationServiceDisabled, markDisabledTranslationServices, normalizeDisabledTranslationServices} from '@/src/core/config/serviceAvailability'
+import {filterEnabledTranslationServices, filterFreeTranslationServiceOptions, isTranslationServiceDisabled, markDisabledTranslationServices, normalizeDisabledTranslationServices} from '@/src/core/config/serviceAvailability'
 
 const options = [
   { value: 'machine', label: '机器翻译', disabled: true },
@@ -327,6 +327,27 @@ describe('service catalog helpers', () => {
 })
 
 describe('service availability helpers', () => {
+  it('filters built-in paid and AI providers while keeping free engines, machine header, and custom or composite services', () => {
+    const filtered = filterFreeTranslationServiceOptions(catalogOptions.services)
+    const values = filtered.map(option => option.value)
+    expect(filtered[0]).toEqual({value: 'machine', label: '机器翻译', disabled: true})
+    expect(values).toEqual(expect.arrayContaining(['freeTranslation', 'bilibili', 'myMemory', 'microsoft', 'google', 'deeplx', 'chromeTranslator', 'localTranslation']))
+    expect(values).not.toContain('cloud')
+    expect(values).not.toContain('ai')
+    expect(values).not.toContain('tencent')
+    expect(values).not.toContain('openai')
+    expect(values).not.toContain('deepseek')
+    const withCustom = filterFreeTranslationServiceOptions([
+      ...catalogOptions.services,
+      {value: 'custom:local-ollama', label: '本地 Ollama'},
+      {value: 'composite:daily', label: '日常组合'},
+    ]).map(option => option.value)
+    expect(withCustom).toContain('custom:local-ollama')
+    expect(withCustom).toContain('composite:daily')
+    const disabledFree = filterFreeTranslationServiceOptions(markDisabledTranslationServices(catalogOptions.services, ['microsoft']))
+    expect(disabledFree.find(option => option.value === 'microsoft')).toMatchObject({disabled: true})
+  })
+
   it('retains disabled services inside their original directory groups so they can be re-enabled', () => {
     const marked = markDisabledTranslationServices(options, ['microsoft', 'openai'])
     const groups = buildServiceGroups(marked)

@@ -84,7 +84,7 @@ const draft = reactive<CustomOpenAIProviderDraft>({name: '', endpoint: '', apiKe
 const compositeDraft = reactive(createCompositeTranslationDraft())
 const compositeErrors = ref<CompositeTranslationDraftErrors>({})
 const serviceType = ref<CustomServiceType>('interface')
-const visibleServiceTypes = computed(() => props.restoreServices.length ? serviceTypes : serviceTypes.slice(0, 2))
+const visibleServiceTypes = computed(() => serviceTypes)
 const restore = reactive({query: '', selection: ''})
 const restoreMatches = computed(() => {
   const keyword = restore.query.trim().normalize('NFKC').toLocaleLowerCase()

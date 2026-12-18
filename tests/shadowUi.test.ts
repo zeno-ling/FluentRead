@@ -188,7 +188,7 @@ describe('Vue Shadow UI 平台适配器', () => {
       isolateEvents: ['keydown', 'keyup', 'keypress'],
     }));
     expect(options.css).toContain(':host');
-    expect(options.css).toContain('--fr-color-brand: #ef4776;');
+    expect(options.css).toContain('--fr-color-brand: #0071e3;');
     expect(options.css).toContain('--fr-duration-instant: 120ms;');
     expect(options.css).toContain('.fr-fixture-panel{font-size:14px}');
 
@@ -308,7 +308,7 @@ describe('Vue Shadow UI 平台适配器', () => {
 
     // 共享令牌表仅构造并解析一次，并按引用在多个 ShadowRoot 间复用
     expect(replaceSyncSpy).toHaveBeenCalledTimes(1);
-    expect(replaceSyncSpy.mock.calls[0][0]).toContain('--fr-color-brand: #ef4776;');
+    expect(replaceSyncSpy.mock.calls[0][0]).toContain('--fr-color-brand: #0071e3;');
     expect(replaceSyncSpy.mock.calls[0][0]).toContain('@layer fr-t');
     expect(shadowA.adoptedStyleSheets).toHaveLength(2);
     expect(shadowB.adoptedStyleSheets).toHaveLength(1);
@@ -318,9 +318,9 @@ describe('Vue Shadow UI 平台适配器', () => {
     // 不再把 5KB shadow-tokens.css 重复拼接到每个 ShadowRoot 的内联 css 中
     const [, optionsA] = mocks.createShadowRootUi.mock.calls[0];
     const [, optionsB] = mocks.createShadowRootUi.mock.calls[1];
-    expect(optionsA.css).not.toContain('--fr-color-brand: #ef4776;');
+    expect(optionsA.css).not.toContain('--fr-color-brand: #0071e3;');
     expect(optionsA.css).toContain('.a{color:red}');
-    expect(optionsB.css).not.toContain('--fr-color-brand: #ef4776;');
+    expect(optionsB.css).not.toContain('--fr-color-brand: #0071e3;');
     expect(optionsB.css).toContain('position:fixed!important;');
 
     // 当全局存在 CSSStyleSheet 但 shadow 缺少 adoptedStyleSheets 时，降级为追加 <style> 注入（保持在 WXT @layer fr-f,fr-t 声明之后）
@@ -339,7 +339,7 @@ describe('Vue Shadow UI 平台适配器', () => {
     expect(fallbackShadow.children).toHaveLength(2);
     expect(fallbackShadow.children[0]).toBe(existingWxtStyle);
     expect(fallbackShadow.children[1].textContent).toContain('@layer fr-t{');
-    expect(fallbackShadow.children[1].textContent).toContain('--fr-color-brand: #ef4776;');
+    expect(fallbackShadow.children[1].textContent).toContain('--fr-color-brand: #0071e3;');
     await createVueShadowUi({} as never, {name: 'no-shadow', hostId: 'no-shadow', component: {}});
 
     // adoptedStyleSheets 写入抛错时重置共享表并优雅降级为追加 <style>，仍成功挂载

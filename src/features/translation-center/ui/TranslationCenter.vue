@@ -303,15 +303,6 @@
                         </span>
                         <UiIcon :name="selectedServiceValues.has(item.value) ? 'check' : 'plus'" :size="16" />
                       </button>
-                      <button
-                        v-if="item.warning"
-                        class="picker-configure text-button"
-                        type="button"
-                        :aria-label="ct('configureNamed', {service: item.label})"
-                        @click="configureService(item.value)"
-                      >
-                        {{ ct('needsConfig') }}<UiIcon name="external" :size="12" />
-                      </button>
                     </div>
                   </section>
                   <p v-if="!filteredServiceGroups.length" class="picker-empty">{{ ct('noMatch') }}</p>
@@ -515,7 +506,7 @@ import UiSelect from '@/src/ui/components/UiSelect.vue';
 import ServiceIcon from '@/src/ui/components/ServiceIcon.vue';
 import {useUiI18n} from '@/src/ui/i18n';
 import {filterAvailableTranslationServices, isTranslationServiceAvailable} from '@/src/services/translation/capabilities';
-import {filterEnabledTranslationServices} from '@/src/core/config/serviceAvailability';
+import {filterEnabledTranslationServices, filterFreeTranslationServiceOptions} from '@/src/core/config/serviceAvailability';
 import {getMultilingualTargetLanguageLabel, models, options, resolveConfiguredModel, servicesType} from '@/src/core/config/catalog';
 import {getMissingCredentialMessage} from '@/src/core/config/validation';
 import {getCustomOpenAIProvider, getCustomOpenAIProviderModels, isConfiguredCustomOpenAIProvider, type CustomOpenAIProvider, withCustomOpenAIServiceOptions} from '@/src/core/config/customOpenAI';
@@ -591,12 +582,21 @@ type TranslationCenterConfigPatch = {
   translationCenterLayout?: 'list' | 'grid';
 };
 
-const serviceOptions = computed(() => {
+const allServiceOptions = computed(() => {
   void configRevision.value;
   return filterEnabledTranslationServices(
     filterAvailableTranslationServices(withCompositeTranslationServiceOptions(withCustomOpenAIServiceOptions(
       options.services, customOpenAIProviders.value,
     ), config.compositeTranslationProviders)).map(item => ({...item, label: translateLegacy(item.label)})),
+    config.disabledTranslationServices,
+  );
+});
+const serviceOptions = computed(() => {
+  void configRevision.value;
+  return filterEnabledTranslationServices(
+    filterAvailableTranslationServices(filterFreeTranslationServiceOptions(withCompositeTranslationServiceOptions(withCustomOpenAIServiceOptions(
+      options.services, customOpenAIProviders.value,
+    ), config.compositeTranslationProviders))).map(item => ({...item, label: translateLegacy(item.label)})),
     config.disabledTranslationServices,
   );
 });
@@ -662,12 +662,11 @@ function credentialWarning(service: string): string | null {
 }
 
 function serviceCategory(service: string): string {
-  return isCompositeTranslationProviderId(service)
-    ? t('settings.services.composite.badge')
-    : ct(servicesType.isCloudVendor(service) ? 'cloud' : servicesType.isMachine(service) ? 'machine' : 'ai');
+  if (isCompositeTranslationProviderId(service)) return t('settings.services.composite.badge');
+  return ct(servicesType.isMachine(service) ? 'machine' : 'ai');
 }
 
-const serviceLabelMap = computed(() => new Map(serviceOptions.value.map(item => [item.value, item.label])));
+const serviceLabelMap = computed(() => new Map(allServiceOptions.value.map(item => [item.value, item.label])));
 function serviceLabel(service: string): string {
   return serviceLabelMap.value.get(service) || service;
 }
@@ -810,7 +809,7 @@ function hydrateTranslationCenterConfig(nextConfig = config): void {
   if (!translationEnabled.value) session.stop();
   customOpenAIProviders.value = nextConfig.customOpenAIProviders.map(provider => ({...provider, models: [...provider.models]}));
   configRevision.value++;
-  const available = new Set(serviceOptions.value.map(item => item.value));
+  const available = new Set(allServiceOptions.value.map(item => item.value));
   const nextOrder = resolveInitialServices(
     nextConfig.service,
     available,

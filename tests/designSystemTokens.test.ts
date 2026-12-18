@@ -157,7 +157,7 @@ describe('FluentRead Design System tokens & editorial guardrails', () => {
     expect(docCss).toContain('var(--fr-color-brand-action-gradient')
     expect(selectionTranslator).not.toContain('linear-gradient(135deg, #f35482')
     expect(popupPreview).not.toContain('radial-gradient(')
-    expect(floatingBall).toContain('--fr-surface: #171b24;')
+    expect(floatingBall).toContain('--fr-surface: #1c1c1e;')
     expect(progressPanel).toContain('rgba(23, 27, 36, 0.86)')
   })
 

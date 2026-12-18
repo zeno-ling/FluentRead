@@ -324,8 +324,9 @@ describe('translation center product workflow', () => {
     const row = (service: string) => [...host.querySelectorAll('.service-picker-row')].find(node => node.querySelector('strong')?.textContent === state.serviceLabel(service))!;
     await click('.service-picker-option', row('google')); expect(state.cards.map((card: any) => card.service)).not.toContain('google');
     await click('.service-picker-option', row('google')); expect(state.cards.map((card: any) => card.service)).toContain('google');
-    await click('.picker-configure', row('openai')); expect(emit).toHaveBeenCalledWith('configure-service', 'openai'); expect(host.querySelector('[role="dialog"]')).toBeNull();
-    await click('.add-service-button'); await click('.service-picker-close'); expect(state.servicePickerOpen).toBe(false);
+    expect(row('openai')).toBeUndefined(); expect(host.querySelector('.picker-configure')).toBeNull();
+    expect(host.querySelectorAll('.service-picker-option').length).toBeGreaterThan(0);
+    await click('.service-picker-close'); expect(state.servicePickerOpen).toBe(false);
     await click('.results-layout-control button:last-child'); expect(host.querySelector('.translation-result-list')?.getAttribute('class')).toContain('is-grid');
     await click('.results-layout-control button:first-child'); expect(state.resultLayout).toBe('list');
     await click('.translate-primary-button'); await vi.waitFor(() => expect(state.successfulCards).toHaveLength(2)); await vue.nextTick();
@@ -361,6 +362,8 @@ describe('translation center product workflow', () => {
     config.compositeTranslationProviders = [{id: service, name: 'Everyday', strategy: 'sequential', services: ['google', 'microsoft'], timeoutMs: 12000}];
     config.translationCenterServices = [service]; subscription(config);
     expect(state.serviceCategory(service)).toBe('组合');
+    expect(state.serviceCategory('google')).toBe(state.ct('machine'));
+    expect(state.serviceCategory('custom:center')).toBe(state.ct('ai'));
     expect(state.serviceLabel(service)).toBe('Everyday');
     state.sourceText = 'Original'; state.runTranslation(); await vue.nextTick();
     await vi.waitFor(() => expect(state.successfulCards).toHaveLength(1));

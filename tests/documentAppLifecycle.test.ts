@@ -321,12 +321,12 @@ describe('documentbinaryAudit actual DocumentApp SFC ownership', () => {
     });
 
     it('removes disabled services from document choices, retains the saved selection and blocks translation until re-enabled', async () => {
-        state.config.documentService = 'openai'; state.config.disabledTranslationServices = ['openai']; await flush();
-        expect(state.serviceOptions.some((item: {value: string}) => item.value === 'openai')).toBe(false);
-        expect(state.effectiveDocumentService).toBe('openai');
+        state.config.documentService = 'microsoft'; state.config.disabledTranslationServices = ['microsoft']; await flush();
+        expect(state.serviceOptions.some((item: {value: string}) => item.value === 'microsoft')).toBe(false);
+        expect(state.effectiveDocumentService).toBe('microsoft');
         expect(state.documentServiceUnavailableMessage).toBe('settings.services.library.serviceDisabledMessage');
         state.config.disabledTranslationServices = []; await flush();
-        expect(state.serviceOptions.some((item: {value: string}) => item.value === 'openai')).toBe(true);
+        expect(state.serviceOptions.some((item: {value: string}) => item.value === 'microsoft')).toBe(true);
         expect(state.documentServiceUnavailableMessage).toBeNull();
     });
     it('keeps user-defined names for disabled custom and composite document selections', async () => {

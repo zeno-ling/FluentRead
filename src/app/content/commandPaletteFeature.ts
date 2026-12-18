@@ -7,12 +7,11 @@
 import browser from 'webextension-polyfill';
 import type {ContentScriptContext} from 'wxt/utils/content-script-context';
 import type {Config} from '@/src/core/config/model';
-import {services} from '@/src/core/config/catalog';
 import {serviceOptions} from '@/src/core/config/catalog/options';
 import {withCompositeTranslationServiceOptions} from '@/src/core/config/compositeTranslation';
 import {withCustomOpenAIServiceOptions} from '@/src/core/config/customOpenAI';
 import {featureServiceDefinitions, getFeatureService} from '@/src/core/config/featureServices';
-import {filterEnabledTranslationServices} from '@/src/core/config/serviceAvailability';
+import {filterEnabledTranslationServices, filterFreeTranslationServiceOptions} from '@/src/core/config/serviceAvailability';
 import {parseHotkey, resolveConfiguredHotkey} from '@/src/core/hotkey';
 import {areaTranslationHotkeyDisplayName} from '@/src/core/config/areaTranslation';
 import {sectionTranslationHotkeyDisplayName} from '@/src/core/config/sectionTranslation';
@@ -55,19 +54,7 @@ import {
     videoSubtitleModeLabelKey,
 } from './features';
 
-const ZERO_SETUP_SERVICES: ReadonlySet<string> = new Set([
-    services.freeTranslation,
-    services.microsoft,
-    services.google,
-    services.bilibili,
-    services.myMemory,
-    services.deeplx,
-    services.chromeTranslator,
-    services.localTranslation,
-    services.ollama,
-]);
-
-const BASE_SERVICE_OPTIONS = serviceOptions.filter((option) => !('disabled' in option && option.disabled === true));
+const BASE_SERVICE_OPTIONS = filterFreeTranslationServiceOptions(serviceOptions.filter((option) => !('disabled' in option && option.disabled === true)));
 
 function formatConfiguredShortcut(hotkey: string | undefined, customHotkey: string | undefined): string | undefined {
     const resolved = resolveConfiguredHotkey(hotkey, customHotkey);
@@ -81,10 +68,10 @@ function localizeServiceLabel(rawLabel: string, uiLanguage: UiLanguage): string 
 }
 
 function listAllServiceOptions(config: Config) {
-    return withCompositeTranslationServiceOptions(
+    return filterFreeTranslationServiceOptions(withCompositeTranslationServiceOptions(
         withCustomOpenAIServiceOptions(BASE_SERVICE_OPTIONS, config.customOpenAIProviders),
         config.compositeTranslationProviders,
-    );
+    ));
 }
 
 function resolveServiceDisplayLabel(config: Config, serviceId: string, uiLanguage: UiLanguage): string {
@@ -113,7 +100,6 @@ function buildServiceChoices(
     const currentBucket: CommandPaletteChoiceItem[] = [];
     const assignedBucket: CommandPaletteChoiceItem[] = [];
     const zeroSetupBucket: CommandPaletteChoiceItem[] = [];
-    const otherBucket: CommandPaletteChoiceItem[] = [];
 
     for (const option of enabled) {
         const isCurrent = option.value === config.service;
@@ -128,10 +114,9 @@ function buildServiceChoices(
         };
         if (isCurrent) currentBucket.push(choice);
         else if (assigned.has(option.value)) assignedBucket.push(choice);
-        else if (ZERO_SETUP_SERVICES.has(option.value)) zeroSetupBucket.push(choice);
-        else otherBucket.push(choice);
+        else zeroSetupBucket.push(choice);
     }
-    return [...currentBucket, ...assignedBucket, ...zeroSetupBucket, ...otherBucket];
+    return [...currentBucket, ...assignedBucket, ...zeroSetupBucket];
 }
 
 function formatTargetLanguageLabel(languageCode: string): string {

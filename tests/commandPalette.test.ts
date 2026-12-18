@@ -1654,7 +1654,7 @@ describe('CommandPalette.vue 真实组件、runtime 与 commandPaletteFeature �
         await openedPayload.onExecute('clear-translation-cache');
         expect(showPageNoticeMock).toHaveBeenCalledWith(expect.any(String), 'error', {key: 'command-palette'});
 
-        // 切换翻译服务：排序优先（当前 -> 功能已分配/自定义/组合 -> 零配置免费 -> 其他）、持久化与重复选择去重
+        // 切换翻译服务：排序优先（当前 -> 功能已分配/自定义/组合 -> 零配置免费 -> 其他）、仅展示免费与自定义服务、持久化与重复选择去重
         config.service = 'microsoft';
         config.hoverTranslationService = 'deepseek';
         config.customOpenAIProviders = [{id: 'custom:my-llm', name: 'My Custom LLM', baseUrl: 'https://api.example.com/v1', models: ['gpt-4o-mini'], defaultModel: 'gpt-4o-mini'} as any];
@@ -1667,20 +1667,20 @@ describe('CommandPalette.vue 真实组件、runtime 与 commandPaletteFeature �
         const compositeIdx = serviceSubmenu.choices.findIndex((c: any) => c.id === 'composite:mix');
         const freeIdx = serviceSubmenu.choices.findIndex((c: any) => c.id === 'freeTranslation');
         const claudeIdx = serviceSubmenu.choices.findIndex((c: any) => c.id === 'claude');
-        expect(dsIdx).toBeGreaterThan(0);
+        expect(dsIdx).toBe(-1);
+        expect(claudeIdx).toBe(-1);
         expect(customIdx).toBeGreaterThan(0);
         expect(compositeIdx).toBeGreaterThan(0);
-        expect(freeIdx).toBeGreaterThan(dsIdx);
-        expect(claudeIdx).toBeGreaterThan(freeIdx);
+        expect(freeIdx).toBeGreaterThan(0);
 
         requestConfigPatchMock.mockClear();
         showPageNoticeMock.mockClear();
-        await openedPayload.onSelectChoice('switch-service', 'deepseek');
-        expect(config.service).toBe('deepseek');
-        expect(requestConfigPatchMock).toHaveBeenCalledWith({service: 'deepseek'}, expect.any(Function));
-        expect(showPageNoticeMock).toHaveBeenCalledWith(expect.stringContaining('DeepSeek'), 'success', {key: 'command-palette-service'});
+        await openedPayload.onSelectChoice('switch-service', 'google');
+        expect(config.service).toBe('google');
+        expect(requestConfigPatchMock).toHaveBeenCalledWith({service: 'google'}, expect.any(Function));
+        expect(showPageNoticeMock).toHaveBeenCalledWith(expect.stringContaining('谷歌'), 'success', {key: 'command-palette-service'});
         requestConfigPatchMock.mockClear();
-        await openedPayload.onSelectChoice('switch-service', 'deepseek');
+        await openedPayload.onSelectChoice('switch-service', 'google');
         expect(requestConfigPatchMock).not.toHaveBeenCalled();
         config.service = 'unknown-engine-id';
         await runtime.openCommandPalette();

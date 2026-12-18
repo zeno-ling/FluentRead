@@ -107,7 +107,7 @@
             >
               <el-option :label="t('quickTranslation.followDefault', {value: serviceLabel(config.service)})" value="" />
               <el-option
-                v-if="row.profile.service && !isProfileAvailable(row.profile) && !serviceOptions.some(option => option.value === row.profile.service)"
+                v-if="row.profile.service && !isProfileAvailable(row.profile) && !savedServiceOptions.some(option => option.value === row.profile.service)"
                 :label="t('quickTranslation.serviceUnavailable', {service: serviceLabel(row.profile.service)})"
                 :value="row.profile.service"
                 disabled
@@ -243,6 +243,7 @@ import {
   withCustomOpenAIServiceOptions,
 } from '@/src/core/config/customOpenAI'
 import {withCompositeTranslationServiceOptions} from '@/src/core/config/compositeTranslation'
+import {filterFreeTranslationServiceOptions} from '@/src/core/config/serviceAvailability'
 import type {Config} from '@/src/core/config/model'
 import {resolveParagraphCopyHotkey} from '@/src/core/config/paragraphCopy'
 import {normalizeGlossaryIds} from '@/src/core/glossary'
@@ -310,12 +311,15 @@ const visibleProfiles = computed(() => profileDraft.profiles.value.filter(profil
 const profileIndex = computed(() => new Map(visibleProfiles.value.map(profile => [profile.id, profile])))
 const isAtCapacity = computed(() => visibleProfiles.value.length >= MAX_QUICK_TRANSLATION_PROFILES)
 const showCapacity = computed(() => visibleProfiles.value.length >= MAX_QUICK_TRANSLATION_PROFILES - 1)
-const allServiceOptions = computed<ServiceOption[]>(() => withCompositeTranslationServiceOptions(withCustomOpenAIServiceOptions(options.services, props.config.customOpenAIProviders), props.config.compositeTranslationProviders)
+const catalogServiceOptions = computed<ServiceOption[]>(() => withCompositeTranslationServiceOptions(withCustomOpenAIServiceOptions(options.services, props.config.customOpenAIProviders), props.config.compositeTranslationProviders)
   .filter(option => !option.disabled).map(option => ({value: option.value, label: translateLegacy(option.label)})))
-const serviceOptions = computed<ServiceOption[]>(() => markDisabledTranslationServices(
-  filterAvailableTranslationServices(allServiceOptions.value), props.config.disabledTranslationServices,
+const savedServiceOptions = computed<ServiceOption[]>(() => markDisabledTranslationServices(
+  filterAvailableTranslationServices(catalogServiceOptions.value), props.config.disabledTranslationServices,
 ))
-const serviceLabels = computed(() => new Map(allServiceOptions.value.map(option => [option.value, option.label])))
+const serviceOptions = computed<ServiceOption[]>(() => markDisabledTranslationServices(
+  filterAvailableTranslationServices(filterFreeTranslationServiceOptions(catalogServiceOptions.value)), props.config.disabledTranslationServices,
+))
+const serviceLabels = computed(() => new Map(catalogServiceOptions.value.map(option => [option.value, option.label])))
 const defaultDisplayModeLabel = computed(() => translateLegacy(props.config.display === 0 ? '仅译文' : '双语对照'))
 const defaultFullPageModeLabel = computed(() => props.config.fullPageTranslationMode === 'all' ? translateLegacy('翻译到页底') : translateLegacy('按阅读进度'))
 const knownLanguageOptions = computed(() => (options.to as LanguageOption[]).map(option => ({...option,
@@ -497,7 +501,7 @@ function effectiveService(profile: QuickTranslationProfile): string {
 }
 
 function isProfileAvailable(profile: QuickTranslationProfile): boolean {
-  return serviceOptions.value.some(option => option.value === effectiveService(profile) && !option.disabled) && isTranslationServiceAvailable(effectiveService(profile))
+  return savedServiceOptions.value.some(option => option.value === effectiveService(profile) && !option.disabled) && isTranslationServiceAvailable(effectiveService(profile))
 }
 
 function serviceLabel(service: string): string {

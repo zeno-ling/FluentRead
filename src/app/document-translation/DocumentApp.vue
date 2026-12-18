@@ -1340,6 +1340,7 @@ import {
   releasePdfDocument,
   filterAvailableTranslationServices,
   filterEnabledTranslationServices,
+  filterFreeTranslationServiceOptions,
   isTranslationServiceDisabled,
   documentSegmentMarkupSources,
   formatDocumentReaderText,
@@ -2472,14 +2473,14 @@ const localizedFormatCards = computed(() => {
   }));
 });
 
-const serviceOptions = computed(() => filterEnabledTranslationServices(filterAvailableTranslationServices(withCompositeTranslationServiceOptions(withCustomOpenAIServiceOptions(
+const serviceOptions = computed(() => filterEnabledTranslationServices(filterAvailableTranslationServices(filterFreeTranslationServiceOptions(withCompositeTranslationServiceOptions(withCustomOpenAIServiceOptions(
   options.services,
   config.customOpenAIProviders,
 ), config.compositeTranslationProviders)).filter((item: any) => !item.disabled).map((item: any) => ({
   ...item,
   label: translateLegacy(item.label),
   description: item.description ? translateLegacy(item.description) : item.description,
-})), config.disabledTranslationServices));
+}))), config.disabledTranslationServices));
 const effectiveDocumentService = computed(() => config.documentService || config.service);
 // 不可用只影响可选性；旧服务必须显示真实名称，不把 ChatGPT 或本地模型误写成 Chrome。
 const unavailableDocumentServiceLabel = computed(() =>

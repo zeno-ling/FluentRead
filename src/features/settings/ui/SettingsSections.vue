@@ -613,6 +613,7 @@ import {
   withCustomOpenAIServiceOptions,
 } from '@/src/core/config/customOpenAI';
 import {getCompositeTranslationProvider, isCompositeTranslationProviderId, withCompositeTranslationServiceOptions} from '@/src/core/config/compositeTranslation';
+import {filterFreeTranslationServiceOptions} from '@/src/core/config/serviceAvailability';
 import {resolveAreaTranslationHotkey} from '@/src/core/config/areaTranslation';
 import {resolveReservedClickSelectionHotkey} from '@/src/core/config/clickSelection';
 import {resolveCommandPaletteHotkey} from '@/src/core/config/commandPalette';
@@ -1026,11 +1027,17 @@ const setConfigurationService = (value: string) => {
   configurationService.value = value;
 };
 
-const serviceOptionsWithCustomProviders = computed(() => localizeServiceOptions(
+const localizedServiceOptionsWithCustomProviders = computed(() => localizeServiceOptions(
   withCompositeTranslationServiceOptions(withCustomOpenAIServiceOptions(options.services, config.value.customOpenAIProviders), config.value.compositeTranslationProviders),
   [...config.value.customOpenAIProviders, ...config.value.compositeTranslationProviders],
   translateLegacy,
 ));
+const serviceOptionsWithCustomProviders = computed(() => {
+  const filtered = filterFreeTranslationServiceOptions(localizedServiceOptionsWithCustomProviders.value);
+  if (!chatGPTPlanDevelopmentEnabled) return filtered;
+  const plan = localizedServiceOptionsWithCustomProviders.value.find(item => item.value === services.chatgptPlan);
+  return plan ? [...filtered, plan] : filtered;
+});
 const platformAvailableServiceOptions = computed(() => filterAvailableTranslationServices(serviceOptionsWithCustomProviders.value));
 const catalogServiceOptions = computed(() => {
   if (browserCapabilities.browserTranslation || !['chrome', 'edge', 'firefox'].includes(browserCapabilities.browser)) {
@@ -1083,11 +1090,11 @@ const {
   customProviderDialogRequested,
 });
 const defaultTextServiceLabel = computed(() => (
-  serviceOptionsWithCustomProviders.value.find((item: any) => item.value === config.value.service)?.label || config.value.service
+  localizedServiceOptionsWithCustomProviders.value.find((item: any) => item.value === config.value.service)?.label || config.value.service
 ));
 const selectedVideoServiceLabel = computed(() => {
   const service = config.value.videoService || config.value.service;
-  return serviceOptionsWithCustomProviders.value.find(item => item.value === service)?.label || service;
+  return localizedServiceOptionsWithCustomProviders.value.find(item => item.value === service)?.label || service;
 });
 const configuredServiceIds = computed(() => !hasVisitedSection('settings-services') ? []
   : platformAvailableServiceOptions.value

@@ -21,6 +21,37 @@ export const DEFAULT_DISABLED_AI_PLATFORM_SERVICES = [
 
 export const TRANSLATION_SERVICE_DISABLED_MESSAGE = '所选翻译服务已关闭。请在翻译服务设置的「自定义服务」中恢复，或选择其他服务。'
 
+/** Apple Design 版本仅开放无需密钥的免费翻译引擎，保留随机翻译与本地翻译。 */
+export const FREE_TRANSLATION_SERVICES = [
+  'freeTranslation',
+  'bilibili',
+  'myMemory',
+  'microsoft',
+  'google',
+  'deeplx',
+  'chromeTranslator',
+  'localTranslation',
+] as const
+
+const FREE_TRANSLATION_SERVICE_SET: ReadonlySet<string> = new Set(FREE_TRANSLATION_SERVICES)
+const SERVICE_GROUP_HEADERS: ReadonlySet<string> = new Set(['machine', 'cloud', 'ai'])
+
+const CUSTOM_SERVICE_PREFIXES = ['custom:', 'composite:'] as const
+
+/**
+ * 仅保留免费翻译引擎选项、机器翻译分组标题与用户自行配置的自定义/组合服务。
+ * 云服务厂商分组、内置 AI 服务商与相关分组标题会被移除；被用户关闭的免费服务仍保留供恢复。
+ */
+export function filterFreeTranslationServiceOptions<T extends TranslationServiceAvailabilityOption & {catalogKind?: string}>(
+  options: readonly T[],
+): T[] {
+  return options.filter(option => {
+    if (option.disabled && SERVICE_GROUP_HEADERS.has(option.value)) return option.value === 'machine'
+    if (FREE_TRANSLATION_SERVICE_SET.has(option.value)) return true
+    return CUSTOM_SERVICE_PREFIXES.some(prefix => option.value.startsWith(prefix))
+  })
+}
+
 /** 忽略非法值并按首次出现顺序去重，兼容导入的旧备份与自定义服务标识。 */
 export function normalizeDisabledTranslationServices(value: unknown): string[] {
   if (!Array.isArray(value)) return []

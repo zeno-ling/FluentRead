@@ -536,7 +536,7 @@ import {
   withCustomOpenAIServiceOptions,
 } from '@/src/core/config/customOpenAI';
 import {withCompositeTranslationServiceOptions} from '@/src/core/config/compositeTranslation';
-import {isTranslationServiceDisabled} from '@/src/core/config/serviceAvailability';
+import {filterFreeTranslationServiceOptions, isTranslationServiceDisabled} from '@/src/core/config/serviceAvailability';
 import { getMissingCredentialMessage } from '@/src/core/config/validation';
 import {
   interfaceSkinUsesContentHeight,
@@ -745,11 +745,8 @@ const builtInServiceLabels = new Map<string, string>(
 const customProviderNames = computed(() => new Map([...config.value.customOpenAIProviders, ...config.value.compositeTranslationProviders].map(provider => [provider.id, provider.name])));
 const allServiceOptions = computed(() => {
   if (!drawerMounted.value || activeDrawer.value !== 'services') return [];
-  return withCompositeTranslationServiceOptions(withCustomOpenAIServiceOptions(
-    options.services,
-    config.value.customOpenAIProviders,
-  ), config.value.compositeTranslationProviders).filter((item: any) => !item.disabled).map((item: any) => {
-    const localizedLabel = customProviderNames.value.get(item.value) ?? translateLegacy(item.label);
+  return filterFreeTranslationServiceOptions(withCompositeTranslationServiceOptions(withCustomOpenAIServiceOptions(options.services, config.value.customOpenAIProviders), config.value.compositeTranslationProviders)).filter((item: any) => !item.disabled).map((item: any) => {
+    const localizedLabel = translateLegacy(item.label);
     return {
       ...item,
       label: localizedLabel,
